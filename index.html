@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevMeet</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f6;--panel:#fff;--ink:#132a3a;--line:#c5d3dc;--accent:#5b3fd1;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1e29;--panel:#172b39;--ink:#e6eff4;--line:#31495a;--accent:#b4a2ff;--on:#171033}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px 'Bricolage Grotesque',system-ui,sans-serif}
+input,textarea,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+button{background:var(--accent);color:var(--on);border:0;cursor:pointer}
+#auth{max-width:360px;margin:12vh auto;padding:16px;display:grid;gap:10px}
+h1{font-size:2.4rem;margin:0}
+#app{display:flex;flex-direction:column;height:100dvh;padding:12px;gap:8px;max-width:900px;margin:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+video{width:100%;max-height:30vh;background:#000;border-radius:8px}
+#log{flex:1;overflow:auto;background:var(--panel);border-radius:8px;padding:12px;min-height:120px}
+#log p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{overflow:auto;background:var(--bg);padding:10px;border-radius:6px;margin:4px 0 10px}
+textarea{flex:1;resize:vertical}
+</style>
+</head>
+<body>
+<form id="auth">
+  <h1>DevMeet</h1>
+  <p>Chat, share code and video call with developers.</p>
+  <input id="user" placeholder="Username" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" required>
+  <button value="login">Log in</button>
+  <button value="signup">Create account</button>
+  <div id="error" role="alert"></div>
+</form>
+<main id="app" hidden>
+  <div class="bar"><b id="title"></b><input id="room" placeholder="Room name"><button id="go">Join room</button><button id="out">Log out</button></div>
+  <div id="online"></div>
+  <div class="bar"><button id="call">Start video call</button><button id="mic" hidden>Mute</button><button id="cam" hidden>Camera off</button><button id="screen" hidden>Share screen</button></div>
+  <div id="videos"></div>
+  <div id="log" aria-live="polite"></div>
+  <form id="send" class="bar"><textarea id="text" rows="2" placeholder="Message. Wrap code in ``` to format it."></textarea><button>Send</button></form>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const socket = io();
+let room = 'lobby', local, inCall = false, screenTrack;
+const peers = new Map();
+
+function entered(r) {
+  if (r.error) { localStorage.removeItem('token'); $('auth').hidden = false; $('app').hidden = true; $('error').textContent = r.error; return; }
+  localStorage.setItem('token', r.token);
+  $('auth').hidden = true; $('app').hidden = false; join(room);
+}
+$('auth').onsubmit = e => {
+  e.preventDefault();
+  socket.emit('auth', { mode: e.submitter.value, name: $('user').value, password: $('pass').value }, entered);
+};
+socket.on('connect', () => { endCall(); const token = localStorage.getItem('token'); if (token) socket.emit('auth', { token }, entered); });
+$('out').onclick = () => { localStorage.removeItem('token'); location.reload(); };
+
+function join(name) {
+  endCall();
+  socket.emit('join', { room: name }, r => {
+    room = r.room; $('title').textContent = '#' + room; $('log').textContent = ''; r.history.forEach(show);
+  });
+}
+$('go').onclick = () => join($('room').value);
+function show(m) {
+  const head = document.createElement('p'); head.textContent = m.name + ', ' + new Date(m.time).toLocaleTimeString();
+  head.style.fontWeight = 700; head.style.margin = 0; $('log').append(head);
+  m.text.split('```').forEach((part, i) => {
+    if (!part.trim()) return;
+    const el = document.createElement(i % 2 ? 'pre' : 'p'); el.textContent = part.trim(); $('log').append(el);
+  });
+  $('log').scrollTop = $('log').scrollHeight;
+}
+socket.on('message', show);
+socket.on('online', names => $('online').textContent = 'Online: ' + names.join(', '));
+$('send').onsubmit = e => { e.preventDefault(); socket.emit('message', { text: $('text').value }); $('text').value = ''; };
+
+function video(id, stream) {
+  let v = $('v-' + id);
+  if (!v) { v = document.createElement('video'); v.id = 'v-' + id; v.autoplay = v.playsInline = true; v.muted = id === 'me'; $('videos').append(v); }
+  v.srcObject = stream;
+}
+function peer(id) {
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  const remote = new MediaStream();
+  pc.onicecandidate = e => e.candidate && socket.emit('signal', { to: id, data: { candidate: e.candidate } });
+  pc.ontrack = e => { remote.addTrack(e.track); video(id, remote); };
+  peers.set(id, pc); return pc;
+}
+const track = kind => kind === 'video' && screenTrack || local.getTracks().find(t => t.kind === kind) || null;
+
+$('call').onclick = async () => {
+  if (inCall) { socket.emit('call-leave'); return endCall(); }
+  $('call').disabled = true;
+  try { local = await navigator.mediaDevices.getUserMedia({ audio: true, video: true }); }
+  catch { $('call').disabled = false; return alert('Allow camera and microphone. This needs localhost or HTTPS.'); }
+  socket.emit('call-join', {}, async r => {
+    $('call').disabled = false;
+    if (r.error) { endCall(); return alert(r.error); }
+    inCall = true; video('me', local); $('call').textContent = 'Leave call';
+    $('mic').hidden = $('cam').hidden = $('screen').hidden = false;
+    for (const id of r.peers) {
+      const pc = peer(id);
+      for (const kind of ['audio', 'video']) pc.addTransceiver(track(kind) || kind, { direction: 'sendrecv' });
+      await pc.setLocalDescription();
+      socket.emit('signal', { to: id, data: { description: pc.localDescription } });
+    }
+  });
+};
+socket.on('signal', async ({ from, data }) => {
+  if (!inCall) return;
+  const pc = peers.get(from) || peer(from);
+  if (data.candidate) return pc.addIceCandidate(data.candidate).catch(console.error);
+  await pc.setRemoteDescription(data.description);
+  if (data.description.type === 'offer') {
+    for (const t of pc.getTransceivers()) { t.direction = 'sendrecv'; await t.sender.replaceTrack(track(t.receiver.track.kind)); }
+    await pc.setLocalDescription();
+    socket.emit('signal', { to: from, data: { description: pc.localDescription } });
+  }
+});
+function drop(id) { peers.get(id)?.close(); peers.delete(id); $('v-' + id)?.remove(); }
+socket.on('peer-left', drop);
+function endCall() {
+  inCall = false; [...peers.keys()].forEach(drop);
+  local?.getTracks().forEach(t => t.stop()); screenTrack?.stop(); local = screenTrack = null;
+  $('videos').textContent = ''; $('call').textContent = 'Start video call'; $('call').disabled = false;
+  $('mic').hidden = $('cam').hidden = $('screen').hidden = true;
+  $('mic').textContent = 'Mute'; $('cam').textContent = 'Camera off';
+}
+function toggle(button, kind, off, onText) {
+  const t = local.getTracks().find(t => t.kind === kind); t.enabled = !t.enabled; button.textContent = t.enabled ? off : onText;
+}
+$('mic').onclick = () => toggle($('mic'), 'audio', 'Mute', 'Unmute');
+$('cam').onclick = () => toggle($('cam'), 'video', 'Camera off', 'Camera on');
+const sendVideo = () => peers.forEach(pc => pc.getTransceivers().find(t => t.receiver.track.kind === 'video')?.sender.replaceTrack(track('video')));
+$('screen').onclick = async () => {
+  try { screenTrack = (await navigator.mediaDevices.getDisplayMedia({ video: true })).getVideoTracks()[0]; } catch { return; }
+  screenTrack.onended = () => { screenTrack = null; if (local) { sendVideo(); video('me', local); } };
+  sendVideo(); video('me', new MediaStream([screenTrack]));
+};
+</script>
+</body>
+</html>
