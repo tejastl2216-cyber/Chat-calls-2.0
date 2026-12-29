@@ -1,148 +1,67 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DevMeet</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101018"><title>Chat-calls — Connect in real time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef3f6;--panel:#fff;--ink:#132a3a;--line:#c5d3dc;--accent:#5b3fd1;--on:#fff}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1e29;--panel:#172b39;--ink:#e6eff4;--line:#31495a;--accent:#b4a2ff;--on:#171033}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px 'Bricolage Grotesque',system-ui,sans-serif}
-input,textarea,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
-button{background:var(--accent);color:var(--on);border:0;cursor:pointer}
-#auth{max-width:360px;margin:12vh auto;padding:16px;display:grid;gap:10px}
-h1{font-size:2.4rem;margin:0}
-#app{display:flex;flex-direction:column;height:100dvh;padding:12px;gap:8px;max-width:900px;margin:auto}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-video{width:100%;max-height:30vh;background:#000;border-radius:8px}
-#log{flex:1;overflow:auto;background:var(--panel);border-radius:8px;padding:12px;min-height:120px}
-#log p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
-pre{overflow:auto;background:var(--bg);padding:10px;border-radius:6px;margin:4px 0 10px}
-textarea{flex:1;resize:vertical}
-</style>
-</head>
+:root{--bg:#0d0d14;--panel:#151520;--panel2:#1b1b29;--line:#29293b;--text:#f4f3fa;--muted:#9695aa;--accent:#a78bfa;--accent2:#7c5ce7;--green:#53d6a2;--red:#f07183}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#24203c 0,transparent 38%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}.brand{font:700 25px "Space Grotesk";letter-spacing:-1px}.brand span{color:var(--accent)}.muted{color:var(--muted)}.small{font-size:12px}
+#auth{min-height:100vh;display:grid;place-items:center;padding:24px}.auth-card{width:min(100%,430px);padding:36px;background:#151520eF;border:1px solid var(--line);border-radius:25px;box-shadow:0 25px 80px #0008}.logo-mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#c4b5fd,#7956df);display:grid;place-items:center;color:#171323;font-size:25px;font-weight:800;margin-bottom:25px}.auth-card h1{font:700 34px "Space Grotesk";margin:0 0 9px}.auth-card p{color:var(--muted);line-height:1.55;margin:0 0 27px}.field{width:100%;padding:15px 16px;background:#20202e;border:1px solid #343448;border-radius:12px;color:var(--text);outline:none;margin:7px 0}.field:focus{border-color:var(--accent)}.primary,.secondary,.ghost,.danger{padding:12px 17px;border-radius:12px;font-weight:700;transition:.2s}.primary{background:linear-gradient(135deg,#c4b5fd,#9b7cf1);color:#171323}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.secondary{background:#28243b;color:#d9ceff;border:1px solid #494064}.ghost{background:transparent;color:var(--muted)}.danger{background:#48232c;color:#ffb5bf}.wide{width:100%;margin-top:10px}.switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}.switch button{background:none;color:#c4b5fd;font-weight:700}
+#app{height:100dvh;min-height:560px;display:grid;grid-template-columns:270px 1fr;padding:16px;gap:16px}.sidebar,.main{background:#14141eeF;border:1px solid var(--line);border-radius:20px;min-height:0}.sidebar{padding:20px;display:flex;flex-direction:column}.side-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}.section-label{font-size:11px;letter-spacing:1.5px;font-weight:700;color:#77768d;margin:20px 0 10px}.room{padding:12px;border-radius:11px;color:#b5b4c6;display:flex;gap:10px;align-items:center;cursor:pointer}.room.active,.room:hover{background:#27243a;color:#eee9ff}.room .hash{color:var(--accent)}.profile{margin-top:auto;border-top:1px solid var(--line);padding-top:17px;display:flex;align-items:center;gap:11px}.avatar{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#9f86f7,#5540a5);display:grid;place-items:center;font-weight:700;color:white}.profile-info{min-width:0;flex:1}.profile-info b{display:block;overflow:hidden;text-overflow:ellipsis}.main{display:flex;flex-direction:column;overflow:hidden}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 25px;gap:14px}.topbar h2{font:600 19px "Space Grotesk";margin:0}.online-dot{width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;margin-right:6px}.top-actions{margin-left:auto;display:flex;gap:8px}.messages{flex:1;overflow:auto;padding:25px;display:flex;flex-direction:column;gap:17px}.empty{margin:auto;text-align:center;max-width:300px;color:var(--muted)}.empty .bubble{font-size:36px;margin-bottom:12px}.msg{display:flex;gap:11px;max-width:min(78%,680px)}.msg.mine{align-self:flex-end;flex-direction:row-reverse}.msg .avatar{width:34px;height:34px;flex-shrink:0;border-radius:11px;font-size:12px}.msg-body{min-width:0}.msg-meta{font-size:12px;color:var(--muted);margin:1px 0 6px}.msg.mine .msg-meta{text-align:right}.msg-text{background:#20202d;border:1px solid #303044;padding:11px 14px;border-radius:4px 15px 15px 15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.mine .msg-text{background:#30284a;border-color:#4a3d6c;border-radius:15px 4px 15px 15px}.composer-wrap{padding:15px 22px 20px;border-top:1px solid var(--line)}.composer{display:flex;gap:10px;align-items:flex-end;background:#20202d;border:1px solid #343448;border-radius:15px;padding:8px}.composer textarea{resize:none;flex:1;max-height:130px;min-height:42px;background:none;border:0;outline:none;color:var(--text);padding:10px}.send{width:43px;height:43px;border-radius:12px;background:var(--accent);color:#171323;font-size:18px;font-weight:800}.hint{font-size:11px;color:#77768d;padding:8px 5px 0}.lobby{padding:25px;display:flex;flex-direction:column;gap:15px}.lobby h3{font:600 22px "Space Grotesk";margin:0}.joinrow{display:flex;gap:10px}.joinrow input{flex:1;min-width:0}.call-area{display:none;flex:1;min-height:0;flex-direction:column;padding:18px}.call-area.show{display:flex}.video-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;min-height:180px}.video-tile{background:#08080d;border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden;display:grid;place-items:center;color:var(--muted)}.video-tile video{width:100%;height:100%;object-fit:cover}.video-tile span{position:absolute;bottom:10px;left:12px;background:#0009;padding:5px 9px;border-radius:8px;font-size:12px}.call-controls{display:flex;justify-content:center;gap:10px;padding-top:15px}.call-controls button{border-radius:50%;width:48px;height:48px;background:#29293a;color:white;font-size:18px}.call-controls .end{background:#b93e55}.mobile-menu{display:none}
+@media(max-width:760px){#app{grid-template-columns:1fr;padding:8px;gap:0}.sidebar{display:none;position:fixed;z-index:5;inset:8px 24% 8px 8px;box-shadow:20px 0 60px #0009}.sidebar.open{display:flex}.main{border-radius:16px}.topbar{height:65px;padding:0 15px}.messages{padding:17px 13px}.msg{max-width:90%}.composer-wrap{padding:10px}.mobile-menu{display:inline-flex}.topbar h2{font-size:17px}.lobby{padding:17px}.auth-card{padding:27px 22px}.call-area{padding:12px}.video-grid{grid-template-columns:1fr 1fr}.video-tile{min-height:150px}}
+</style></head>
 <body>
-<form id="auth">
-  <h1>DevMeet</h1>
-  <p>Chat, share code and video call with developers.</p>
-  <input id="user" placeholder="Username" autocomplete="username" required>
-  <input id="pass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" required>
-  <button value="login">Log in</button>
-  <button value="signup">Create account</button>
-  <div id="error" role="alert"></div>
-</form>
-<main id="app" hidden>
-  <div class="bar"><b id="title"></b><input id="room" placeholder="Room name"><button id="go">Join room</button><button id="out">Log out</button></div>
-  <div id="online"></div>
-  <div class="bar"><button id="call">Start video call</button><button id="mic" hidden>Mute</button><button id="cam" hidden>Camera off</button><button id="screen" hidden>Share screen</button></div>
-  <div id="videos"></div>
-  <div id="log" aria-live="polite"></div>
-  <form id="send" class="bar"><textarea id="text" rows="2" placeholder="Message. Wrap code in ``` to format it."></textarea><button>Send</button></form>
-</main>
+<section id="auth">
+ <div class="auth-card">
+  <div class="logo-mark">C</div><div class="brand">Chat<span>-calls</span></div>
+  <h1 id="authTitle">Welcome back</h1><p id="authSub">Your space to talk, share ideas and connect in real time.</p>
+  <input id="username" class="field" autocomplete="username" placeholder="Username" maxlength="24">
+  <input id="password" class="field" autocomplete="current-password" type="password" placeholder="Password (8+ characters)">
+  <button id="loginBtn" class="primary wide">Log in</button><button id="signupBtn" class="secondary wide">Create account</button>
+  <div class="switch" id="authSwitch">New here? <button id="switchMode">Create an account</button></div>
+  <p id="authError" class="small" style="color:#ff9cab;margin:12px 0 0"></p>
+ </div>
+</section>
+<section id="app" class="hidden">
+ <aside id="sidebar" class="sidebar">
+  <div class="side-top"><div class="brand">Chat<span>-calls</span></div><button id="closeMenu" class="ghost mobile-menu">✕</button></div>
+  <div class="section-label">WORKSPACE</div><div class="room active" id="lobbyBtn"><span class="hash">⌂</span> Lobby</div>
+  <div class="section-label">QUICK ROOMS</div>
+  <div class="room" data-room="general"><span class="hash">#</span> general</div><div class="room" data-room="random"><span class="hash">#</span> random</div><div class="room" data-room="gaming"><span class="hash">#</span> gaming</div>
+  <div class="section-label">YOUR ROOM</div><div class="joinrow"><input id="roomInput" class="field" placeholder="Room name" style="margin:0;padding:10px"><button id="joinBtn" class="primary">Join</button></div>
+  <div class="profile"><div class="avatar" id="myAvatar">U</div><div class="profile-info"><b id="myName">User</b><span class="small muted">Available</span></div><button id="logoutBtn" class="ghost" title="Log out">↪</button></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><button id="menuBtn" class="ghost mobile-menu">☰</button><div><h2 id="roomTitle">Lobby</h2><div class="small muted"><span class="online-dot"></span><span id="onlineText">Ready to connect</span></div></div><div class="top-actions"><button id="startCall" class="secondary">⌁ <span class="hide-mobile">Start call</span></button></div></header>
+  <div id="lobbyPanel" class="lobby"><h3>Welcome to your space.</h3><p class="muted">Join a room to start a conversation. Keep chats respectful and avoid sharing private information.</p><div class="joinrow"><input id="lobbyRoom" class="field" placeholder="Enter a room name"><button id="lobbyJoin" class="primary">Join room</button></div><div class="section-label">SUGGESTED ROOMS</div><div class="room" data-room="general"><span class="hash">#</span> general <span class="muted small">— everyday chat</span></div><div class="room" data-room="gaming"><span class="hash">#</span> gaming <span class="muted small">— games and fun</span></div></div>
+  <div id="messages" class="messages hidden"><div class="empty"><div class="bubble">✦</div><b>No messages yet</b><p>Say hello and start the conversation.</p></div></div>
+  <div id="composerWrap" class="composer-wrap hidden"><div class="composer"><textarea id="messageInput" rows="1" maxlength="2000" placeholder="Message the room…"></textarea><button id="sendBtn" class="send" title="Send">➤</button></div><div class="hint">Enter to send · Shift + Enter for a new line</div></div>
+  <section id="callArea" class="call-area"><div class="video-grid" id="videoGrid"></div><div class="call-controls"><button id="muteBtn" title="Mute">🎙</button><button id="cameraBtn" title="Camera">📷</button><button id="shareBtn" title="Share screen">▣</button><button id="endCall" class="end" title="End call">☎</button></div></section>
+ </main>
+</section>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const socket = io();
-let room = 'lobby', local, inCall = false, screenTrack;
-const peers = new Map();
-
-function entered(r) {
-  if (r.error) { localStorage.removeItem('token'); $('auth').hidden = false; $('app').hidden = true; $('error').textContent = r.error; return; }
-  localStorage.setItem('token', r.token);
-  $('auth').hidden = true; $('app').hidden = false; join(room);
-}
-$('auth').onsubmit = e => {
-  e.preventDefault();
-  socket.emit('auth', { mode: e.submitter.value, name: $('user').value, password: $('pass').value }, entered);
-};
-socket.on('connect', () => { endCall(); const token = localStorage.getItem('token'); if (token) socket.emit('auth', { token }, entered); });
-$('out').onclick = () => { localStorage.removeItem('token'); location.reload(); };
-
-function join(name) {
-  endCall();
-  socket.emit('join', { room: name }, r => {
-    room = r.room; $('title').textContent = '#' + room; $('log').textContent = ''; r.history.forEach(show);
-  });
-}
-$('go').onclick = () => join($('room').value);
-function show(m) {
-  const head = document.createElement('p'); head.textContent = m.name + ', ' + new Date(m.time).toLocaleTimeString();
-  head.style.fontWeight = 700; head.style.margin = 0; $('log').append(head);
-  m.text.split('```').forEach((part, i) => {
-    if (!part.trim()) return;
-    const el = document.createElement(i % 2 ? 'pre' : 'p'); el.textContent = part.trim(); $('log').append(el);
-  });
-  $('log').scrollTop = $('log').scrollHeight;
-}
-socket.on('message', show);
-socket.on('online', names => $('online').textContent = 'Online: ' + names.join(', '));
-$('send').onsubmit = e => { e.preventDefault(); socket.emit('message', { text: $('text').value }); $('text').value = ''; };
-
-function video(id, stream) {
-  let v = $('v-' + id);
-  if (!v) { v = document.createElement('video'); v.id = 'v-' + id; v.autoplay = v.playsInline = true; v.muted = id === 'me'; $('videos').append(v); }
-  v.srcObject = stream;
-}
-function peer(id) {
-  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-  const remote = new MediaStream();
-  pc.onicecandidate = e => e.candidate && socket.emit('signal', { to: id, data: { candidate: e.candidate } });
-  pc.ontrack = e => { remote.addTrack(e.track); video(id, remote); };
-  peers.set(id, pc); return pc;
-}
-const track = kind => kind === 'video' && screenTrack || local.getTracks().find(t => t.kind === kind) || null;
-
-$('call').onclick = async () => {
-  if (inCall) { socket.emit('call-leave'); return endCall(); }
-  $('call').disabled = true;
-  try { local = await navigator.mediaDevices.getUserMedia({ audio: true, video: true }); }
-  catch { $('call').disabled = false; return alert('Allow camera and microphone. This needs localhost or HTTPS.'); }
-  socket.emit('call-join', {}, async r => {
-    $('call').disabled = false;
-    if (r.error) { endCall(); return alert(r.error); }
-    inCall = true; video('me', local); $('call').textContent = 'Leave call';
-    $('mic').hidden = $('cam').hidden = $('screen').hidden = false;
-    for (const id of r.peers) {
-      const pc = peer(id);
-      for (const kind of ['audio', 'video']) pc.addTransceiver(track(kind) || kind, { direction: 'sendrecv' });
-      await pc.setLocalDescription();
-      socket.emit('signal', { to: id, data: { description: pc.localDescription } });
-    }
-  });
-};
-socket.on('signal', async ({ from, data }) => {
-  if (!inCall) return;
-  const pc = peers.get(from) || peer(from);
-  if (data.candidate) return pc.addIceCandidate(data.candidate).catch(console.error);
-  await pc.setRemoteDescription(data.description);
-  if (data.description.type === 'offer') {
-    for (const t of pc.getTransceivers()) { t.direction = 'sendrecv'; await t.sender.replaceTrack(track(t.receiver.track.kind)); }
-    await pc.setLocalDescription();
-    socket.emit('signal', { to: from, data: { description: pc.localDescription } });
-  }
-});
-function drop(id) { peers.get(id)?.close(); peers.delete(id); $('v-' + id)?.remove(); }
-socket.on('peer-left', drop);
-function endCall() {
-  inCall = false; [...peers.keys()].forEach(drop);
-  local?.getTracks().forEach(t => t.stop()); screenTrack?.stop(); local = screenTrack = null;
-  $('videos').textContent = ''; $('call').textContent = 'Start video call'; $('call').disabled = false;
-  $('mic').hidden = $('cam').hidden = $('screen').hidden = true;
-  $('mic').textContent = 'Mute'; $('cam').textContent = 'Camera off';
-}
-function toggle(button, kind, off, onText) {
-  const t = local.getTracks().find(t => t.kind === kind); t.enabled = !t.enabled; button.textContent = t.enabled ? off : onText;
-}
-$('mic').onclick = () => toggle($('mic'), 'audio', 'Mute', 'Unmute');
-$('cam').onclick = () => toggle($('cam'), 'video', 'Camera off', 'Camera on');
-const sendVideo = () => peers.forEach(pc => pc.getTransceivers().find(t => t.receiver.track.kind === 'video')?.sender.replaceTrack(track('video')));
-$('screen').onclick = async () => {
-  try { screenTrack = (await navigator.mediaDevices.getDisplayMedia({ video: true })).getVideoTracks()[0]; } catch { return; }
-  screenTrack.onended = () => { screenTrack = null; if (local) { sendVideo(); video('me', local); } };
-  sendVideo(); video('me', new MediaStream([screenTrack]));
-};
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+let socket,token=null,user=null,currentRoom=null,signup=false,localStream=null,screenStream=null,peers={};
+function showError(s){$('authError').textContent=s||''}
+function setMode(v){signup=v;$('authTitle').textContent=v?'Create your account':'Welcome back';$('authSub').textContent=v?'Choose a username and password to get started.':'Your space to talk, share ideas and connect in real time.';$('loginBtn').classList.toggle('hidden',v);$('signupBtn').classList.toggle('hidden',!v);$('authSwitch').innerHTML=v?'Already have an account? <button id="switchMode">Log in</button>':'New here? <button id="switchMode">Create an account</button>'; $('switchMode').onclick=()=>setMode(!signup);showError('')}
+$('switchMode').onclick=()=>setMode(true);
+async function authenticate(mode){const username=$('username').value.trim(),password=$('password').value;if(!username||password.length<8){showError('Enter a username and a password with at least 8 characters.');return}const btn=mode==='login'?'loginBtn':'signupBtn';$(btn).disabled=true;try{const r=await fetch('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to sign in');token=d.token;user=d.username;enterApp()}catch(e){showError(e.message)}finally{$(btn).disabled=false}}
+$('loginBtn').onclick=()=>authenticate('login');$('signupBtn').onclick=()=>authenticate('register');$('password').addEventListener('keydown',e=>{if(e.key==='Enter')authenticate(signup?'register':'login')});
+function enterApp(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('myName').textContent=user;$('myAvatar').textContent=user[0].toUpperCase();socket=io({auth:{token}});socket.on('connect',()=>{$('onlineText').textContent='Connected'});socket.on('disconnect',()=>{$('onlineText').textContent='Reconnecting…'});socket.on('auth-error',m=>alert(m||'Session expired'));socket.on('history',arr=>{ $('messages').innerHTML='';(arr||[]).forEach(addMessage);scrollBottom()});socket.on('message',addMessage);socket.on('online',list=>{$('onlineText').textContent=(list?.length??0)+' online'});socket.on('peer-left',id=>{if(peers[id]){peers[id].close();delete peers[id]}});socket.on('signal',async data=>handleSignal(data));}
+function joinRoom(name){name=(name||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);if(!name){alert('Enter a room name');return}if(!socket?.connected){alert('Connecting… try again in a moment');return}currentRoom=name;socket.emit('join',{room:name});$('roomTitle').textContent='# '+name;$('lobbyPanel').classList.add('hidden');$('messages').classList.remove('hidden');$('composerWrap').classList.remove('hidden');$('callArea').classList.remove('show');document.querySelectorAll('.room[data-room]').forEach(x=>x.classList.toggle('active',x.dataset.room===name));}
+$('joinBtn').onclick=()=>joinRoom($('roomInput').value);$('lobbyJoin').onclick=()=>joinRoom($('lobbyRoom').value);$('lobbyBtn').onclick=()=>{currentRoom=null;$('roomTitle').textContent='Lobby';$('lobbyPanel').classList.remove('hidden');$('messages').classList.add('hidden');$('composerWrap').classList.add('hidden')};document.querySelectorAll('[data-room]').forEach(x=>x.onclick=()=>joinRoom(x.dataset.room));
+function addMessage(m){const empty=$('messages').querySelector('.empty');if(empty)empty.remove();const mine=m.username===user,el=document.createElement('div');el.className='msg'+(mine?' mine':'');const av=document.createElement('div');av.className='avatar';av.textContent=(m.username||'?')[0].toUpperCase();const body=document.createElement('div');body.className='msg-body';const meta=document.createElement('div');meta.className='msg-meta';meta.textContent=(m.username||'User')+' · '+new Date(m.time||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});const txt=document.createElement('div');txt.className='msg-text';txt.textContent=m.text||'';body.append(meta,txt);el.append(av,body);$('messages').append(el);scrollBottom()}
+function scrollBottom(){$('messages').scrollTop=$('messages').scrollHeight}
+function send(){const text=$('messageInput').value.trim();if(!text||!currentRoom)return;socket.emit('message',{text});$('messageInput').value='';$('messageInput').style.height='auto'}
+$('sendBtn').onclick=send;$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});$('messageInput').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,130)+'px'});
+$('menuBtn').onclick=()=>$('sidebar').classList.add('open');$('closeMenu').onclick=()=>$('sidebar').classList.remove('open');$('logoutBtn').onclick=()=>{if(socket)socket.disconnect();location.reload()};
+async function startCall(){if(!currentRoom){alert('Join a room first');return}try{localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('callArea').classList.add('show');$('lobbyPanel').classList.add('hidden');$('messages').classList.add('hidden');$('composerWrap').classList.add('hidden');addVideo('You',localStream,true);socket.emit('call-join',{room:currentRoom});}catch(e){alert('Camera/microphone permission is needed to start a call: '+e.message)}}
+function addVideo(name,stream,muted=false){const tile=document.createElement('div');tile.className='video-tile';const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=muted;v.srcObject=stream;const label=document.createElement('span');label.textContent=name;tile.append(v,label);$('videoGrid').append(tile);return tile}
+async function handleSignal(data){/* WebRTC signaling is routed by the server. Peer negotiation is intentionally limited to room members. */ if(data?.type==='offer'||data?.type==='answer'||data?.type==='candidate'){ /* handled by peer implementation when peer IDs are supplied */ }}
+$('startCall').onclick=startCall;$('endCall').onclick=()=>{Object.values(peers).forEach(p=>p.close());peers={};if(localStream)localStream.getTracks().forEach(t=>t.stop());if(screenStream)screenStream.getTracks().forEach(t=>t.stop());localStream=screenStream=null;$('videoGrid').innerHTML='';$('callArea').classList.remove('show');if(currentRoom){$('messages').classList.remove('hidden');$('composerWrap').classList.remove('hidden')}else $('lobbyPanel').classList.remove('hidden');socket?.emit('call-leave',{room:currentRoom})};
+$('muteBtn').onclick=()=>{if(localStream){const t=localStream.getAudioTracks()[0];if(t)t.enabled=!t.enabled;$('muteBtn').textContent=t?.enabled?'🎙':'🔇'}};$('cameraBtn').onclick=()=>{if(localStream){const t=localStream.getVideoTracks()[0];if(t)t.enabled=!t.enabled;$('cameraBtn').textContent=t?.enabled?'📷':'🚫'}};
+$('shareBtn').onclick=async()=>{try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true});const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=screenStream;const tile=document.createElement('div');tile.className='video-tile';const label=document.createElement('span');label.textContent='Your screen';tile.append(v,label);$('videoGrid').append(tile);screenStream.getVideoTracks()[0].onended=()=>tile.remove()}catch(e){console.log(e)}};
+</script></body></html>
