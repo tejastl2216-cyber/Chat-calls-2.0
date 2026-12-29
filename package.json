@@ -1,15 +1,16 @@
 {
-  "name": "chat-calls-2",
-  "version": "2.0.0",
+  "name": "chat-calls-3",
+  "version": "3.0.0",
   "private": true,
-  "description": "Chat-calls real-time chat and video room app",
+  "description": "Persistent real-time chat and peer-to-peer calling",
   "scripts": {
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
+    "better-sqlite3": "^11.8.1",
     "socket.io": "^4.8.1"
   }
 }
