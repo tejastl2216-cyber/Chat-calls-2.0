@@ -1,1 +1,1 @@
-{"name":"devmeet","private":true,"scripts":{"start":"node server.js"},"dependencies":{"socket.io":"^4.8.1"}}
+{"name":"ADAL MEET 👀","private":true,"scripts":{"start":"node server.js"},"dependencies":{"socket.io":"^4.8.1"}}
