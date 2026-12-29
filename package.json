@@ -1,1 +1,15 @@
-{"name":"devmeet","private":true,"scripts":{"start":"node server.js"},"dependencies":{"socket.io":"^4.8.1"}}
+{
+  "name": "chat-calls-2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Chat-calls real-time chat and video room app",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.1"
+  }
+}
